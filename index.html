@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RingHub — Zbiór Dzwonków z Telefonów</title>
+
+  <!-- Google Fonts: Montserrat (all weights 100-900 + italic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+
+  <!-- Gilroy (all available variants via cdnfonts + unified @font-face in styles.css) -->
+  <link href="https://fonts.cdnfonts.com/css/gilroy-bold" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Animated Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Custom Toast Alerts Container -->
+  <div id="ring-toast-container" class="ring-toast-container" aria-live="polite"></div>
+
+  <!-- Custom Modal Alert Container -->
+  <div id="ring-modal-backdrop" class="ring-modal-backdrop" hidden>
+    <div class="ring-modal" role="dialog" aria-modal="true" aria-labelledby="ring-modal-title">
+      <div class="ring-modal-icon" id="ring-modal-icon"></div>
+      <h3 class="ring-modal-title" id="ring-modal-title">Powiadomienie</h3>
+      <p class="ring-modal-message" id="ring-modal-message"></p>
+      <div class="ring-modal-actions" id="ring-modal-actions">
+        <button class="btn btn-ghost" id="ring-modal-cancel">Anuluj</button>
+        <button class="btn btn-primary" id="ring-modal-confirm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand-logo" id="logo-home" title="Wróć do wyboru marki">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="logo-pulse"></span>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">Ring<span>Hub</span></span>
+          <span class="logo-sub">Archiwum Dzwonków</span>
+        </div>
+      </button>
+
+      <div class="topbar-search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="global-search" placeholder="Szukaj marki, modelu, folderu lub dzwonka..." autocomplete="off" />
+        <button class="search-clear" id="search-clear" title="Wyczyść" hidden>&times;</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-glass" id="btn-favorites" title="Ulubione dzwonki">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Ulubione</span>
+          <span class="badge-count" id="fav-count">0</span>
+        </button>
+        <button class="btn btn-glass" id="btn-about" title="Informacje o archiwum">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Info</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- Hero / Stepper Header -->
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <div class="hero-pill">
+          <span class="dot-live"></span>
+          <span>271+ marek telefonów • Oryginalne dźwięki systemowe</span>
+        </div>
+        <h1 class="hero-title">
+          Odkryj kultowe <span class="gradient-text">dzwonki</span> i dźwięki z każdego telefonu
+        </h1>
+        <p class="hero-desc">
+          Przeglądaj pełne archiwum z <strong>3.onj.me/phonetones</strong> — wybierz markę telefonu, konkretny model, wejdź do folderów i odtwarzaj na żywo w naszym odtwarzaczu.
+        </p>
+      </div>
+
+      <!-- 3-Step Interactive Selector Flow -->
+      <div class="stepper-flow" id="stepper-flow">
+        <button class="step-card active" data-step="brand" id="step-brand">
+          <div class="step-num">01</div>
+          <div class="step-info">
+            <span class="step-label">Wybór telefonu</span>
+            <strong class="step-value" id="step-brand-val">Wszystkie marki</strong>
+          </div>
+        </button>
+        <div class="step-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <button class="step-card" data-step="model" id="step-model" disabled>
+          <div class="step-num">02</div>
+          <div class="step-info">
+            <span class="step-label">Wybór modelu</span>
+            <strong class="step-value" id="step-model-val">Wybierz markę najpierw</strong>
+          </div>
+        </button>
+        <div class="step-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <button class="step-card" data-step="folder" id="step-folder" disabled>
+          <div class="step-num">03</div>
+          <div class="step-info">
+            <span class="step-label">Foldery &amp; Dzwonki</span>
+            <strong class="step-value" id="step-folder-val">Wybierz model najpierw</strong>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Toolbar: Breadcrumbs + Custom Pickers -->
+    <section class="explorer-toolbar">
+      <div class="breadcrumbs-wrap" id="breadcrumbs">
+        <button class="crumb active" data-path="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          <span>Marki</span>
+        </button>
+      </div>
+
+      <div class="toolbar-controls">
+        <!-- Custom Picker: Format Filter -->
+        <div class="custom-picker" id="picker-format">
+          <button class="picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="picker-label">Format:</span>
+            <span class="picker-value">Wszystkie</span>
+            <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="picker-popover" role="listbox">
+            <div class="picker-popover-header">Filtruj format audio</div>
+            <button class="picker-option selected" data-value="all"><span>Wszystkie formaty</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="playable"><span>Odtwarzalne w przeglądarce</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="mp3"><span>MP3</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="m4r"><span>M4R / M4A (Apple)</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="ogg"><span>OGG / OPUS</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="aac"><span>AAC / WAV / FLAC</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="mid"><span>MIDI (Klasyczne)</span><span class="opt-check">✓</span></button>
+          </div>
+        </div>
+
+        <!-- Custom Picker: Sort -->
+        <div class="custom-picker" id="picker-sort">
+          <button class="picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="picker-label">Sortuj:</span>
+            <span class="picker-value">Nazwa A–Z</span>
+            <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="picker-popover" role="listbox">
+            <div class="picker-popover-header">Kolejność wyświetlania</div>
+            <button class="picker-option selected" data-value="az"><span>Nazwa A–Z</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="za"><span>Nazwa Z–A</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="date"><span>Najnowsze modyfikacje</span><span class="opt-check">✓</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Brands Spotlight & A-Z Filter (shown at root) -->
+    <section class="quick-filter-bar" id="brand-quick-bar">
+      <div class="popular-chips" id="popular-chips">
+        <span class="chips-label">Popularne:</span>
+        <button class="chip-btn" data-brand="Apple">Apple</button>
+        <button class="chip-btn" data-brand="Samsung">Samsung</button>
+        <button class="chip-btn" data-brand="Nokia">Nokia</button>
+        <button class="chip-btn" data-brand="Sony Ericsson">Sony Ericsson</button>
+        <button class="chip-btn" data-brand="Motorola">Motorola</button>
+        <button class="chip-btn" data-brand="LG">LG</button>
+        <button class="chip-btn" data-brand="Xiaomi">Xiaomi</button>
+        <button class="chip-btn" data-brand="HTC">HTC</button>
+        <button class="chip-btn" data-brand="Google">Google</button>
+      </div>
+      <div class="az-bar" id="az-bar"></div>
+    </section>
+
+    <!-- Explorer Content Area -->
+    <section class="explorer-stage" id="explorer-stage">
+      <!-- Loading Skeleton / Spinner -->
+      <div class="loading-overlay" id="loading-overlay" hidden>
+        <div class="loader-ring">
+          <div></div><div></div><div></div><div></div>
+        </div>
+        <p class="loader-text">Ładowanie katalogu z archiwum...</p>
+      </div>
+
+      <!-- Dynamic Content Grid -->
+      <div id="folders-section" class="content-block" hidden>
+        <div class="block-header">
+          <h2 class="block-title" id="folders-title">Foldery</h2>
+          <span class="block-count" id="folders-count">0</span>
+        </div>
+        <div class="cards-grid" id="folders-grid"></div>
+      </div>
+
+      <div id="files-section" class="content-block" hidden>
+        <div class="block-header">
+          <h2 class="block-title">Dzwonki i dźwięki</h2>
+          <div class="block-header-right">
+            <button class="btn btn-sm btn-primary-soft" id="btn-play-all" hidden>
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span>Odtwarzaj wszystko</span>
+            </button>
+            <span class="block-count" id="files-count">0</span>
+          </div>
+        </div>
+        <div class="tracks-list" id="files-list"></div>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <h3>Brak pasujących elementów</h3>
+        <p>Spróbuj zmienić filtr wyszukiwania lub wybierz inny folder.</p>
+        <button class="btn btn-primary" id="btn-reset-filters">Resetuj filtry</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Queue Drawer -->
+  <aside class="queue-drawer" id="queue-drawer" aria-hidden="true">
+    <div class="queue-header">
+      <h3>Kolejka odtwarzania</h3>
+      <button class="icon-btn" id="queue-close" title="Zamknij">&times;</button>
+    </div>
+    <div class="queue-list" id="queue-list"></div>
+  </aside>
+
+  <!-- Custom Floating Audio Player -->
+  <footer class="player-dock" id="player-dock">
+    <canvas id="visualizer-canvas" class="visualizer-canvas" aria-hidden="true"></canvas>
+
+    <div class="player-inner">
+      <!-- Track Info -->
+      <div class="player-track">
+        <button class="player-art" id="player-art" title="Otwórz pełny ekran">
+          <img id="player-cover-img" class="player-cover-img" alt="Okładka" hidden />
+          <div class="art-bars" id="art-bars">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </button>
+        <div class="player-meta" id="player-meta-trigger" title="Otwórz pełny ekran">
+          <div class="player-title" id="player-title">Wybierz dzwonek do odtworzenia</div>
+          <div class="player-subtitle" id="player-subtitle">RingHub Custom Player</div>
+        </div>
+        <button class="icon-btn fav-toggle" id="player-fav" title="Dodaj do ulubionych" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center Controls & Seekbar -->
+      <div class="player-center">
+        <div class="player-buttons">
+          <button class="icon-btn" id="btn-shuffle" title="Losowo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-prev" title="Poprzedni">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"></line></svg>
+          </button>
+          <button class="play-main-btn" id="btn-play" title="Odtwórz / Pauza">
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+          </button>
+          <button class="icon-btn" id="btn-next" title="Następny">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"></line></svg>
+          </button>
+          <button class="icon-btn" id="btn-repeat" title="Powtarzanie: Wyłączone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span class="repeat-badge" id="repeat-badge" hidden>1</span>
+          </button>
+        </div>
+
+        <div class="seekbar-row">
+          <span class="time-text" id="time-current">0:00</span>
+          <div class="custom-seekbar" id="custom-seekbar" role="slider" aria-label="Postęp odtwarzania" tabindex="0">
+            <div class="seek-track">
+              <div class="seek-fill" id="seek-fill"></div>
+              <div class="seek-thumb" id="seek-thumb"></div>
+            </div>
+            <div class="seek-tooltip" id="seek-tooltip" hidden>0:00</div>
+          </div>
+          <span class="time-text" id="time-duration">0:00</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Custom Speed Picker, Volume, Queue, Download -->
+      <div class="player-right">
+        <!-- Custom Speed Picker Window (opens upward!) -->
+        <div class="custom-picker picker-up" id="picker-speed">
+          <button class="picker-trigger speed-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" title="Prędkość odtwarzania">
+            <span class="picker-value">1.0×</span>
+          </button>
+          <div class="picker-popover speed-popover" role="listbox">
+            <div class="picker-popover-header">Prędkość odtwarzania</div>
+            <button class="picker-option" data-value="0.5"><span>0.5× Wolno</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="0.75"><span>0.75×</span><span class="opt-check">✓</span></button>
+            <button class="picker-option selected" data-value="1"><span>1.0× Normalna</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="1.25"><span>1.25×</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="1.5"><span>1.5× Szybko</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="1.75"><span>1.75×</span><span class="opt-check">✓</span></button>
+            <button class="picker-option" data-value="2"><span>2.0× Turbo</span><span class="opt-check">✓</span></button>
+          </div>
+        </div>
+
+        <!-- Volume Control -->
+        <div class="volume-wrap">
+          <button class="icon-btn" id="btn-mute" title="Wycisz / Włącz dźwięk">
+            <svg class="vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg class="vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <div class="custom-volume" id="custom-volume">
+            <div class="vol-track">
+              <div class="vol-fill" id="vol-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="icon-btn" id="btn-queue" title="Kolejka odtwarzania">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="btn-download" title="Pobierz dzwonek" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="btn-fullscreen" title="Pełny ekran odtwarzacza">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen iPhone-Style Now Playing Overlay -->
+  <section class="fullscreen-player" id="fullscreen-player" aria-hidden="true">
+    <div class="fs-backdrop" id="fs-backdrop"></div>
+    <canvas id="fs-visualizer" class="fs-visualizer" aria-hidden="true"></canvas>
+
+    <div class="fs-shell">
+      <div class="fs-top">
+        <button class="fs-handle" id="fs-handle" title="Zwiń odtwarzacz"></button>
+        <div class="fs-top-row">
+          <button class="icon-btn fs-close-btn" id="fs-close" title="Wróć do paska">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <span class="fs-header-label">Teraz odtwarzane</span>
+          <button class="icon-btn" id="fs-queue-btn" title="Kolejka odtwarzania">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="fs-center">
+        <div class="fs-art-stage">
+          <div class="fs-art-card" id="fs-art-card">
+            <img id="fs-cover-img" class="fs-cover-img" alt="Okładka utworu" hidden />
+            <div class="fs-art-fallback" id="fs-art-fallback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <div class="fs-eq-bars">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fs-info-row">
+          <div class="fs-meta">
+            <h2 class="fs-title" id="fs-title">Wybierz dzwonek</h2>
+            <p class="fs-subtitle" id="fs-subtitle">RingHub Archiwum</p>
+          </div>
+          <div class="fs-quick-actions">
+            <button class="icon-btn fav-toggle" id="fs-fav" title="Ulubione" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+            <button class="icon-btn" id="fs-download" title="Pobierz dzwonek" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="fs-seek-wrap">
+          <div class="custom-seekbar fs-seekbar" id="fs-seekbar" role="slider" aria-label="Postęp" tabindex="0">
+            <div class="seek-track">
+              <div class="seek-fill" id="fs-seek-fill"></div>
+              <div class="seek-thumb" id="fs-seek-thumb"></div>
+            </div>
+          </div>
+          <div class="fs-time-row">
+            <span class="time-text" id="fs-time-current">0:00</span>
+            <span class="time-text" id="fs-time-duration">0:00</span>
+          </div>
+        </div>
+
+        <div class="fs-controls">
+          <button class="icon-btn fs-ctrl-sm" id="fs-shuffle" title="Losowo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+          <button class="icon-btn fs-ctrl-md" id="fs-prev" title="Poprzedni">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"></line></svg>
+          </button>
+          <button class="fs-play-btn" id="fs-play" title="Odtwórz / Pauza">
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+          </button>
+          <button class="icon-btn fs-ctrl-md" id="fs-next" title="Następny">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"></line></svg>
+          </button>
+          <button class="icon-btn fs-ctrl-sm" id="fs-repeat" title="Powtarzanie">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span class="repeat-badge" id="fs-repeat-badge" hidden>1</span>
+          </button>
+        </div>
+
+        <div class="fs-bottom-bar">
+          <div class="fs-vol-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="fs-vol-icon">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <div class="custom-volume fs-volume" id="fs-volume">
+              <div class="vol-track"><div class="vol-fill" id="fs-vol-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="custom-picker picker-up" id="fs-picker-speed">
+            <button class="picker-trigger speed-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="picker-value">1.0×</span>
+            </button>
+            <div class="picker-popover speed-popover" role="listbox">
+              <div class="picker-popover-header">Prędkość odtwarzania</div>
+              <button class="picker-option" data-value="0.5"><span>0.5× Wolno</span><span class="opt-check">✓</span></button>
+              <button class="picker-option" data-value="0.75"><span>0.75×</span><span class="opt-check">✓</span></button>
+              <button class="picker-option selected" data-value="1"><span>1.0× Normalna</span><span class="opt-check">✓</span></button>
+              <button class="picker-option" data-value="1.25"><span>1.25×</span><span class="opt-check">✓</span></button>
+              <button class="picker-option" data-value="1.5"><span>1.5× Szybko</span><span class="opt-check">✓</span></button>
+              <button class="picker-option" data-value="1.75"><span>1.75×</span><span class="opt-check">✓</span></button>
+              <button class="picker-option" data-value="2"><span>2.0× Turbo</span><span class="opt-check">✓</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <audio id="audio-element" crossorigin="anonymous" preload="metadata"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
